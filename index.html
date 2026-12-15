@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#C8102E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Imersão de pistões">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Imersão de pistões</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: app de uma tela. Topo com contador e barra de progresso, deck horizontal com snap, botões grandes na base ao alcance do polegar. O vermelho forte fica só na capa; os desenhos são traço único com um acento. */
+:root {
+  --bg: #EDEFF2;
+  --surface: #FFFFFF;
+  --surface-2: #E4E7EB;
+  --fg: #12161B;
+  --muted: #56606B;
+  --line: #CFD4DA;
+  --accent: #C8102E;
+  --accent-solid: #C8102E;
+  --on-accent: #FFFFFF;
+  --warn-bg: #FFF0C7;
+  --warn-fg: #4F3400;
+  --warn-line: #D49A00;
+  --tri: #F5B514;
+  --tri-mark: #2B1C00;
+  --ok: #1B7A44;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+  --font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1013; --surface: #171B20; --surface-2: #232A32; --fg: #F1F3F5; --muted: #9BA5B0; --line: #2C343C;
+    --accent: #FF5365; --accent-solid: #D91A32;
+    --warn-bg: #2D2410; --warn-fg: #FFDB80; --warn-line: #B88A12; --tri: #FFC93C; --ok: #4CC27F;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1013; --surface: #171B20; --surface-2: #232A32; --fg: #F1F3F5; --muted: #9BA5B0; --line: #2C343C;
+  --accent: #FF5365; --accent-solid: #D91A32;
+  --warn-bg: #2D2410; --warn-fg: #FFDB80; --warn-line: #B88A12; --tri: #FFC93C; --ok: #4CC27F;
+  color-scheme: dark;
+}
+
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 17px/1.45 var(--font-body);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-block: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-text-size-adjust: 100%;
+}
+button { font-family: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.top {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  font: 600 12px/1 var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+}
+.top span { min-width: 0; }
+#counter { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.seg { display: flex; gap: 3px; }
+.seg button { flex: 1; min-width: 0; height: 22px; padding: 0; border: 0; background: transparent; cursor: pointer; position: relative; }
+.seg button::after { content: ""; position: absolute; left: 0; right: 0; top: 9px; height: 4px; border-radius: 2px; background: var(--line); }
+.seg button.passed::after { background: var(--muted); }
+.seg button[aria-current="true"]::after { background: var(--accent); }
+
+.deck {
+  flex: 1; min-height: 0; min-width: 0; position: relative;
+  display: flex; gap: 12px;
+  overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.deck::-webkit-scrollbar { display: none; }
+
+.slide {
+  flex: 0 0 100%; min-width: 0;
+  scroll-snap-align: start; scroll-snap-stop: always;
+  overflow-y: auto; overscroll-behavior: contain;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 22px 20px 28px;
+  display: flex; flex-direction: column; gap: 18px;
+}
+.slide > * { flex: 0 0 auto; }
+
+.eyebrow { font: 600 12px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.head { display: flex; align-items: flex-end; gap: 14px; }
+.num { font: 700 84px/.8 var(--font-display); color: var(--accent); font-variant-numeric: tabular-nums; }
+h2 { margin: 0; font: 700 34px/1 var(--font-display); text-transform: uppercase; letter-spacing: .015em; text-wrap: balance; min-width: 0; }
+b { font-weight: 600; }
+
+/* desenhos */
+.ill { display: block; width: 100%; height: auto; aspect-ratio: 320 / 132; background: var(--surface-2); border-radius: 8px; }
+.ill .l { fill: none; stroke: var(--fg); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.ill .la { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.ill .fs { fill: var(--surface); stroke: var(--fg); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.ill .fb { fill: var(--surface-2); stroke: var(--fg); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.ill .fa { fill: var(--accent); stroke: none; }
+.ill .liq { fill: var(--accent); opacity: .8; stroke: none; }
+.ill .liqs { fill: var(--accent); fill-opacity: .75; stroke: var(--fg); stroke-width: 2.5; stroke-linejoin: round; }
+.ill .t { fill: var(--fg); font: 700 17px var(--font-display); letter-spacing: .04em; text-anchor: middle; }
+.ill .mid { font-size: 30px; }
+.ill .big { font-size: 40px; }
+.ill .acc { fill: var(--accent); }
+
+.cover .ill { background: transparent; }
+.cover .ill .l, .cover .ill .la, .cover .ill .fs, .cover .ill .fb, .cover .ill .liqs { stroke: var(--on-accent); }
+.cover .ill .fs, .cover .ill .fb { fill: transparent; }
+.cover .ill .fa { fill: var(--on-accent); }
+.cover .ill .liq { fill: var(--on-accent); opacity: .45; }
+.cover .ill .liqs { fill: var(--on-accent); fill-opacity: .4; }
+
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.list li { border-top: 1px solid var(--line); }
+.list li:first-child { border-top: 0; }
+.item { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; cursor: pointer; font-size: 19px; line-height: 1.4; }
+.item input { flex: 0 0 auto; width: 26px; height: 26px; margin: 1px 0 0; accent-color: var(--accent-solid); cursor: pointer; }
+.item span { min-width: 0; }
+.item input:checked + span { color: var(--muted); }
+.plain { padding: 14px 0; font-size: 20px; line-height: 1.4; }
+
+.count { font: 600 15px/1.3 var(--font-body); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.warn { background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--warn-line); border-radius: 8px; padding: 14px 16px; font-size: 18px; line-height: 1.4; }
+.warn strong { display: block; font: 700 13px/1 var(--font-body); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 8px; }
+.tips-top { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.tri { display: block; width: 176px; max-width: 62%; height: auto; aspect-ratio: 120 / 108; }
+.tips-top h2 { font-size: 40px; }
+.warn.hero { font-size: 22px; line-height: 1.3; padding: 18px; }
+
+.timer { border: 1px solid var(--line); background: var(--surface-2); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.t-read { font: 700 58px/1 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.timer.done .t-read { color: var(--ok); }
+.t-note { font-size: 15px; line-height: 1.35; color: var(--muted); }
+.t-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.formula { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font: 700 44px/1 var(--font-display); text-transform: uppercase; }
+.formula em { font-style: normal; color: var(--accent); }
+.cycles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.cyc { min-height: 58px; font: 700 26px/1 var(--font-display); border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 8px; cursor: pointer; }
+.cyc:disabled { cursor: default; }
+.cyc[aria-pressed="true"] { background: var(--accent-solid); border-color: var(--accent-solid); color: var(--on-accent); }
+
+.btn { font: 600 17px/1 var(--font-body); min-height: 48px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.btn.primary { background: var(--accent-solid); border-color: var(--accent-solid); color: var(--on-accent); }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn.link { display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
+
+.lead { margin: 0; font-size: 18px; line-height: 1.4; color: var(--muted); }
+.vid { display: flex; align-items: center; gap: 14px; padding: 14px; min-height: 72px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--fg); text-decoration: none; }
+.vid .play { flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%; background: var(--accent-solid); display: grid; place-items: center; }
+.vid .play svg { width: 22px; height: 22px; fill: var(--on-accent); margin-left: 3px; }
+.vid .vt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.vid .vt b { font-size: 20px; line-height: 1.2; }
+.vid .vt small { font-size: 14px; line-height: 1.3; color: var(--muted); overflow-wrap: anywhere; }
+
+.cover { background: var(--accent-solid); border-color: var(--accent-solid); color: var(--on-accent); justify-content: space-between; }
+.cover .eyebrow { color: var(--on-accent); opacity: .92; }
+.cover h1 { margin: 12px 0 14px; font: 700 clamp(52px, 17vw, 76px)/.9 var(--font-display); text-transform: uppercase; letter-spacing: .01em; }
+.cover p { margin: 0; font-size: 20px; line-height: 1.35; max-width: 28ch; }
+.cover .hint { font-size: 15px; opacity: .92; }
+.cover .btn { background: var(--on-accent); border-color: var(--on-accent); color: var(--accent-solid); min-height: 54px; font-size: 18px; }
+.cover small { font-size: 14px; line-height: 1.4; opacity: .92; }
+.cover-top, .cover-bottom { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+.linkbtn { background: none; border: 0; padding: 8px 0; min-height: 44px; color: var(--on-accent); font: 600 17px/1.2 var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
+
+.credit { border-top: 1px solid var(--line); padding-top: 16px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.credit b { color: var(--fg); }
+.ask { font: 700 28px/1.05 var(--font-display); text-transform: uppercase; }
+
+.bar { display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; }
+.bar .btn { min-height: 54px; font-size: 18px; }
+
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+</head>
+<body>
+<div class="top"><span>Imersão de pistões · 3008/5008 THP</span><span id="counter">1 / 13</span></div>
+<nav class="seg" id="seg" aria-label="Progresso"></nav>
+<main class="deck" id="deck"></main>
+<div class="bar">
+  <button class="btn" id="prev" type="button">← Voltar</button>
+  <button class="btn primary" id="next" type="button">Próximo →</button>
+</div>
+
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem('pistoes:' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem('pistoes:' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  /* ---------- desenhos (SVG de traço único) ---------- */
+  function svg(label, inner, cls) {
+    return '<svg class="ill' + (cls ? ' ' + cls : '') + '" viewBox="0 0 320 132" role="img" aria-label="' + label + '">' + inner + '</svg>';
+  }
+  function G(x, y, inner) { return '<g transform="translate(' + x + ' ' + y + ')">' + inner + '</g>'; }
+  function T(x, y, s, cls) { return s ? '<text class="t' + (cls ? ' ' + cls : '') + '" x="' + x + '" y="' + y + '">' + s + '</text>' : ''; }
+  function arrow(x1, x2, y) {
+    return '<line class="la" x1="' + x1 + '" y1="' + y + '" x2="' + (x2 - 5) + '" y2="' + y + '"/>' +
+      '<path class="fa" d="M' + x2 + ' ' + y + ' l-9 -5 l0 10 z"/>';
+  }
+  function gauge(cx, f, label) {
+    var ticks = '', i, a;
+    for (i = 0; i < 5; i++) {
+      a = (150 + i * 60) * Math.PI / 180;
+      ticks += '<line class="l" x1="' + (Math.cos(a) * 30).toFixed(1) + '" y1="' + (Math.sin(a) * 30).toFixed(1) +
+        '" x2="' + (Math.cos(a) * 35).toFixed(1) + '" y2="' + (Math.sin(a) * 35).toFixed(1) + '"/>';
+    }
+    var n = (150 + f * 240) * Math.PI / 180;
+    return G(cx, 60, '<path class="l" d="M-33 19 A38 38 0 1 1 33 19"/>' + ticks +
+      '<line class="la" x1="0" y1="0" x2="' + (Math.cos(n) * 27).toFixed(1) + '" y2="' + (Math.sin(n) * 27).toFixed(1) + '"/>' +
+      '<circle class="fa" r="4.5"/>') + T(cx, 122, label);
+  }
+  function clock(cx, label) {
+    return G(cx, 62, '<path class="liq" d="M0 0 L0 -26 A26 26 0 0 1 22.5 13 Z"/><circle class="l" r="34"/>' +
+      '<line class="l" x1="0" y1="-34" x2="0" y2="-29"/><line class="l" x1="34" y1="0" x2="29" y2="0"/>' +
+      '<line class="l" x1="0" y1="34" x2="0" y2="29"/><line class="l" x1="-34" y1="0" x2="-29" y2="0"/>' +
+      '<line class="la" x1="0" y1="0" x2="0" y2="-24"/><line class="la" x1="0" y1="0" x2="22.5" y2="13"/><circle class="fa" r="3.5"/>') + T(cx, 122, label);
+  }
+  function plug(cx, label) {
+    return G(cx, 58, '<rect class="fs" x="-4" y="-48" width="8" height="10" rx="2"/>' +
+      '<rect class="fs" x="-10" y="-38" width="20" height="30" rx="4"/>' +
+      '<line class="l" x1="-10" y1="-30" x2="10" y2="-30"/><line class="l" x1="-10" y1="-22" x2="10" y2="-22"/>' +
+      '<rect class="fs" x="-15" y="-8" width="30" height="14" rx="2"/>' +
+      '<rect class="fs" x="-8" y="6" width="16" height="16"/>' +
+      '<line class="l" x1="-8" y1="11" x2="8" y2="11"/><line class="l" x1="-8" y1="16" x2="8" y2="16"/>' +
+      '<path class="l" d="M0 22 L0 29 L9 29"/>') + T(cx, 122, label);
+  }
+  function cylinder(cx, h, label) {
+    return G(cx, 64, '<rect class="fs" x="-32" y="-44" width="64" height="86" rx="3"/>' +
+      '<path class="fb" d="M-18 -44 L-18 18 L18 18 L18 -44"/>' +
+      (h ? '<rect class="liq" x="-17" y="' + (18 - h) + '" width="34" height="' + h + '"/>' : '') +
+      '<rect class="fs" x="-18" y="18" width="36" height="12"/>' +
+      '<line class="l" x1="-18" y1="23" x2="18" y2="23"/>' +
+      '<line class="l" x1="0" y1="30" x2="0" y2="42"/>') + T(cx, 122, label);
+  }
+  function can(cx, label) {
+    return G(cx, 62, '<rect class="fs" x="-14" y="-26" width="28" height="62" rx="5"/>' +
+      '<rect class="fs" x="-9" y="-36" width="18" height="10" rx="2"/>' +
+      '<rect class="fa" x="-14" y="-6" width="28" height="18"/>' +
+      '<line class="la" x1="12" y1="-31" x2="38" y2="-40"/><line class="la" x1="12" y1="-31" x2="40" y2="-31"/><line class="la" x1="12" y1="-31" x2="38" y2="-22"/>') + T(cx, 122, label);
+  }
+  function syringe(cx, label) {
+    return G(cx, 64, '<rect class="liq" x="-8" y="-7" width="26" height="14"/>' +
+      '<rect class="l" x="-30" y="-9" width="50" height="18" rx="2"/>' +
+      '<line class="l" x1="-30" y1="0" x2="-40" y2="0"/><line class="l" x1="-40" y1="-10" x2="-40" y2="10"/>' +
+      '<line class="l" x1="20" y1="0" x2="32" y2="0"/><path class="l" d="M32 0 Q46 0 46 14 T60 28"/>' +
+      '<line class="l" x1="-14" y1="-9" x2="-14" y2="-5"/><line class="l" x1="-2" y1="-9" x2="-2" y2="-5"/><line class="l" x1="10" y1="-9" x2="10" y2="-5"/>') + T(cx + 10, 122, label);
+  }
+  function phone(cx, label) {
+    return G(cx, 60, '<rect class="fs" x="-24" y="-46" width="48" height="86" rx="7"/>' +
+      '<rect class="fb" x="-19" y="-38" width="38" height="66" rx="2"/>' +
+      '<circle class="l" cx="0" cy="-6" r="15"/><circle class="l" cx="0" cy="-6" r="9"/><circle class="fa" cx="0" cy="-6" r="3.5"/>' +
+      '<line class="l" x1="-5" y1="34" x2="5" y2="34"/>') + T(cx, 122, label);
+  }
+  function power(cx, label) {
+    return G(cx, 62, '<circle class="l" r="30"/><path class="la" d="M-11 -11 A15.5 15.5 0 1 0 11 -11"/>' +
+      '<line class="la" x1="0" y1="-20" x2="0" y2="-3"/>') + T(cx, 122, label);
+  }
+  function exhaust(cx, label) {
+    return G(cx, 66, '<rect class="fs" x="-50" y="8" width="42" height="16" rx="2"/>' +
+      '<rect class="fs" x="-8" y="4" width="10" height="24" rx="2"/>' +
+      '<circle class="fs" cx="16" cy="14" r="9"/><circle class="fs" cx="34" cy="2" r="12"/><circle class="fs" cx="56" cy="-10" r="15"/>') + T(cx + 10, 122, label);
+  }
+  function drop(cx, label) {
+    return G(cx, 64, '<path class="liqs" d="M0 -42 C-6 -26 -26 -8 -26 10 A26 26 0 0 0 26 10 C26 -8 6 -26 0 -42 Z"/>') + T(cx, 122, label);
+  }
+  function bottle(cx, label) {
+    return G(cx, 64, '<rect class="fs" x="-6" y="-44" width="12" height="12" rx="2"/>' +
+      '<rect class="fs" x="-15" y="-32" width="30" height="64" rx="6"/>' +
+      '<rect class="fa" x="-15" y="-8" width="30" height="20"/>') + T(cx, 122, label);
+  }
+  function car() {
+    return G(160, 66, '<line class="la" x1="-112" y1="-6" x2="-86" y2="-6"/><line class="la" x1="-124" y1="6" x2="-92" y2="6"/><line class="la" x1="-108" y1="18" x2="-84" y2="18"/>' +
+      '<line class="l" x1="-150" y1="31" x2="150" y2="31"/>' +
+      '<path class="fs" d="M-70 14 L-70 0 Q-70 -6 -62 -8 L-44 -12 L-28 -30 Q-24 -34 -18 -34 L26 -34 Q34 -34 38 -28 L50 -12 L64 -8 Q70 -6 70 0 L70 14 Z"/>' +
+      '<path class="fb" d="M-26 -12 L-14 -28 L8 -28 L8 -12 Z"/><path class="fb" d="M14 -12 L14 -28 L26 -28 L38 -12 Z"/>' +
+      '<circle class="fs" cx="-38" cy="16" r="13"/><circle class="fa" cx="-38" cy="16" r="4"/>' +
+      '<circle class="fs" cx="38" cy="16" r="13"/><circle class="fa" cx="38" cy="16" r="4"/>') + T(160, 122, '≈ 6 km');
+  }
+  function loop() {
+    return G(92, 66,
+      '<path class="la" d="M-33.8 -12.3 A36 36 0 0 1 33.8 -12.3"/><path class="fa" d="M35.2 -8.5 L36.4 -19.6 L27 -16.2 Z"/>' +
+      '<path class="la" d="M33.8 12.3 A36 36 0 0 1 -33.8 12.3"/><path class="fa" d="M-35.2 8.5 L-36.4 19.6 L-27 16.2 Z"/>') +
+      T(92, 76, '4 h', 'mid') + T(230, 66, '× 6', 'big') + T(230, 106, '= 24 h', 'big acc');
+  }
+
+  var scenes = {
+    cover: svg('Cilindro com produto, vela e relógio',
+      cylinder(62, 34, '') + arrow(104, 124, 62) + plug(160, '') + arrow(196, 216, 62) + clock(262, ''), 'cover-ill'),
+    1: svg('Termômetro a 90 graus, relógio de 20 minutos e vela de ignição',
+      gauge(55, 0.72, '90 °C') + arrow(98, 118, 62) + clock(160, '20 min') + arrow(203, 223, 62) + plug(265, 'tirar velas')),
+    2: svg('Lata de spray, cilindro com produto e relógio de 4 horas',
+      can(48, '5 s') + cylinder(140, 34, '100 ml') + arrow(178, 198, 62) + clock(245, '4 h')),
+    3: svg('Celular com boroscópio, cilindro com nível baixo e seringa',
+      phone(48, 'boroscópio') + arrow(84, 104, 62) + cylinder(140, 16, 'nível') + arrow(178, 198, 62) + syringe(245, '50 ml')),
+    4: svg('Seta circular de 4 horas repetida 6 vezes, igual a 24 horas', loop()),
+    5: svg('Vela voltando ao cilindro e botão de partida',
+      plug(52, 'velas') + arrow(80, 100, 62) + cylinder(145, 3, 'só úmido') + arrow(185, 205, 62) + power(255, 'partida')),
+    6: svg('Escapamento soltando fumaça e marcador em marcha lenta',
+      exhaust(70, 'fumaça normal') + gauge(238, 0.12, 'marcha lenta')),
+    7: svg('Carro em movimento, rodagem de cerca de 6 quilômetros', car()),
+    8: svg('Frasco de aditivo, óleo usado e giro do motor em 1200 rpm',
+      bottle(50, 'frasco') + arrow(82, 102, 62) + drop(145, 'óleo usado') + arrow(180, 200, 62) + gauge(255, 0.3, '1200 rpm'))
+  };
+
+  var triangle =
+    '<svg class="tri" viewBox="0 0 120 108" role="img" aria-label="Atenção">' +
+      '<path d="M60 14 L108 96 L12 96 Z" fill="var(--tri)" stroke="var(--tri)" stroke-width="10" stroke-linejoin="round"/>' +
+      '<rect x="55.5" y="40" width="9" height="31" rx="4.5" fill="var(--tri-mark)"/>' +
+      '<circle cx="60" cy="82" r="5.5" fill="var(--tri-mark)"/>' +
+    '</svg>';
+
+  /* ---------- conteúdo ---------- */
+  var materials = [
+    'Chave de vela <b>14 mm</b> estriada, extensor e catraca',
+    'Câmera boroscópica para celular',
+    '<b>2 latas</b> de Koube Direct Clean',
+    'Seringa de <b>100 ml</b> com mangueira de silicone',
+    '<b>1 frasco</b> de descarbonizante ABRO Carb Choke Cleaner',
+    '<b>1 frasco</b> de BG EPR ou Liqui Moly Engine Flush Plus',
+    '<b>5 L</b> de óleo Castrol Magnatec 5W-40, ACEA A3/B4, VW 508 88 / 509 99',
+    'Filtro de óleo novo',
+    'Panos limpos para proteção do cofre do motor'
+  ];
+
+  var steps = [
+    { t: 'Preparação', items: [
+      'Aqueça o motor até a temperatura normal (<b>≈ 90 °C</b>).',
+      'Desligue o motor e aguarde <b>20 minutos</b>.',
+      'Remova as bobinas e velas.',
+      'Evite a entrada de sujeiras nos cilindros. Use panos no redor das entradas para não cair fuligem no cofre do motor.'
+    ] },
+    { t: 'Imersão: ciclo de 4 horas', items: [
+      'Com o motor aquecido, aplique <b>uma tampinha</b> de Koube Direct Clean em cada cilindro.',
+      'Faça uma borrifada de aproximadamente <b>5 segundos</b> em cada cilindro com o ABRO Carb Choke Cleaner.',
+      'Em seguida, coloque <b>100 ml</b> de Koube Direct Clean em cada cilindro e deixe agir por <b>4 horas</b>.'
+    ], timer: true },
+    { t: 'Verificação e novas aplicações', items: [
+      'Após 4 horas, utilize o boroscópio para verificar o nível do produto.',
+      'Se o nível tiver baixado, acione o motor de partida <b>4 ou 5 vezes</b> (com as velas removidas) e reaplique mais <b>50 ml</b> por cilindro.',
+      'Aguarde mais <b>4 horas</b>.'
+    ], warn: 'Caso ainda tenha líquido dentro dos cilindros, retire o excesso com a seringa antes de inserir os 50 ml.', timer: true },
+    { t: 'Repita o processo', items: [
+      'Repita este processo a cada <b>4 horas</b> até completar <b>24 horas</b> de imersão.',
+      'Após 24 horas, siga para a finalização.'
+    ], cycles: true, timer: true },
+    { t: 'Finalização', items: [
+      'Antes de instalar as velas, verifique com o boroscópio. Não deve existir quantidade significativa de líquido sobre os pistões (podem estar apenas úmidos).',
+      'Reinstale as velas, as bobinas e confira as conexões.',
+      'Partida no motor. Normal demorar a pegar.'
+    ] },
+    { t: 'Primeira partida', items: [
+      'O motor pode apresentar marcha lenta irregular, falhas, fumaça e cheiro forte devido à queima dos resíduos.',
+      'Deixe funcionando por <b>~20 minutos</b> em marcha lenta e depois faça acelerações progressivas.',
+      'Acompanhe o funcionamento e verifique se não há alertas.'
+    ] },
+    { t: 'Rodagem', items: [
+      'Faça uma boa rodagem, por volta de <b>6 km</b>, utilizando diferentes faixas de rotação e carga no motor.',
+      'Fique atento às indicações no painel, principalmente à luz de óleo.'
+    ] },
+    { t: 'Troca de óleo', items: [
+      'Com o motor aquecido, despeje o frasco inteiro do BG EPR ou Liqui Moly Engine Flush Plus no óleo usado.',
+      'Mantenha o motor ligado em ponto morto por <b>10 a 15 minutos</b>, mantendo <b>1200 rpm</b> em média.',
+      'Faça a troca de óleo completa e do filtro.'
+    ] }
+  ];
+
+  var videos = [
+    { url: 'https://www.youtube.com/watch?v=cMLQPna5NQg', title: 'Vídeo 1', short: 'youtube.com/watch?v=cMLQPna5NQg' },
+    { url: 'https://www.youtube.com/watch?v=lPDgyBEHC8c', title: 'Vídeo 2', short: 'youtube.com/watch?v=lPDgyBEHC8c' }
+  ];
+
+  function item(id, html) {
+    return '<li><label class="item"><input type="checkbox" data-id="' + id + '"><span>' + html + '</span></label></li>';
+  }
+
+  var timerHTML =
+    '<div class="timer">' +
+      '<div class="eyebrow">Cronômetro de 4 horas</div>' +
+      '<div class="t-read">04:00:00</div>' +
+      '<div class="t-note"></div>' +
+      '<div class="t-actions">' +
+        '<button class="btn primary" type="button" data-act="start">Iniciar contagem</button>' +
+        '<button class="btn" type="button" data-act="reset">Zerar</button>' +
+      '</div>' +
+    '</div>';
+
+  var html = [];
+
+  /* 0 capa */
+  html.push(
+    '<section class="slide cover" tabindex="0" aria-label="Capa">' +
+      '<div class="cover-top">' +
+        '<div class="eyebrow">Peugeot 3008 / 5008 THP</div>' +
+        '<h1>Imersão de pistões</h1>' +
+        '<p>Limpeza profunda, mais desempenho e longevidade para o seu motor!</p>' +
+      '</div>' +
+      scenes.cover +
+      '<div class="cover-bottom">' +
+        '<button class="btn" type="button" id="begin">Começar</button>' +
+        '<button class="linkbtn" type="button" id="tovideo">Assistir aos vídeos de imersão realizados</button>' +
+        '<small>Tutorial desenvolvido por Antonio Araujo<br>YouTube: @antonioraf33</small>' +
+      '</div>' +
+    '</section>'
+  );
+
+  /* 1 dicas importantes */
+  html.push(
+    '<section class="slide" tabindex="0" aria-label="Dicas importantes">' +
+      '<div class="tips-top">' +
+        triangle +
+        '<div class="eyebrow">Leia antes de começar</div>' +
+        '<h2>Dicas importantes</h2>' +
+      '</div>' +
+      '<div class="warn hero"><strong>Risco de calço hidráulico</strong>Nunca dê partida com líquido nos cilindros.</div>' +
+      '<ul class="list">' +
+        '<li class="plain">Use produtos de qualidade.</li>' +
+        '<li class="plain">Respeite os tempos de aplicação.</li>' +
+      '</ul>' +
+    '</section>'
+  );
+
+  /* 2 material */
+  html.push(
+    '<section class="slide" tabindex="0" aria-label="Material necessário">' +
+      '<div class="eyebrow">Antes de começar</div>' +
+      '<div class="head"><h2>Material necessário</h2></div>' +
+      '<div class="count" id="matCount">0 de ' + materials.length + ' separados</div>' +
+      '<ul class="list">' + materials.map(function (m, i) { return item('m' + i, m); }).join('') + '</ul>' +
+    '</section>'
+  );
+
+  /* 3 a 10 passos */
+  steps.forEach(function (s, i) {
+    var n = i + 1;
+    var body = scenes[n] + '<ul class="list">' + s.items.map(function (it, j) { return item('s' + n + '_' + j, it); }).join('') + '</ul>';
+    if (s.warn) body += '<div class="warn"><strong>Atenção</strong>' + s.warn + '</div>';
+    if (s.cycles) {
+      body += '<div class="formula">4 h <em>×</em> 6 vezes <em>=</em> 24 horas</div>' +
+        '<div class="cycles" role="group" aria-label="Ciclos concluídos">' +
+        [1, 2, 3, 4, 5, 6].map(function (c) { return '<button class="cyc" type="button"' + (c <= 2 ? ' disabled' : '') + ' aria-pressed="false" data-cyc="' + (c - 1) + '" aria-label="Ciclo ' + c + ' concluído">' + c + '</button>'; }).join('') +
+        '</div><div class="count" id="cycCount"></div>' +
+        '<div class="count">Os ciclos 1 e 2 já foram feitos (em vermelho). Marque os próximos conforme concluir.</div>';
+    }
+    if (s.timer) body += timerHTML;
+    html.push(
+      '<section class="slide" tabindex="0" aria-label="Passo ' + n + ': ' + s.t + '">' +
+        '<div class="eyebrow">Passo ' + n + ' de ' + steps.length + '</div>' +
+        '<div class="head"><span class="num" aria-hidden="true">' + n + '</span><h2>' + s.t + '</h2></div>' +
+        body +
+      '</section>'
+    );
+  });
+
+  /* 11 vídeos */
+  html.push(
+    '<section class="slide" tabindex="0" aria-label="Vídeos do Antonio">' +
+      '<div class="eyebrow">Assista ao tutorial</div>' +
+      '<div class="head"><h2>Vídeos do Antonio</h2></div>' +
+      '<p class="lead">Toque para abrir no YouTube. Em muitos celulares abre direto no aplicativo.</p>' +
+      videos.map(function (v) {
+        return '<a class="vid" href="' + v.url + '" target="_blank" rel="noopener noreferrer">' +
+          '<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5v17l15-8.5z"/></svg></span>' +
+          '<span class="vt"><b>' + v.title + '</b><small>' + v.short + '</small></span></a>';
+      }).join('') +
+      '</section>'
+  );
+  html.splice(2, 0, html.pop()); /* vídeos logo após as dicas importantes */
+
+  /* 12 fim */
+  html.push(
+    '<section class="slide" tabindex="0" aria-label="Fim do tutorial">' +
+      '<div class="eyebrow">Fim do tutorial</div>' +
+      '<div class="ask">Dúvidas? Pergunte ao grupo!</div>' +
+      '<a class="btn primary link" href="https://chat.whatsapp.com/EUCDALHvUsSEZYqlstPImi" target="_blank" rel="noopener noreferrer">Entrar no grupo do WhatsApp</a>' +
+      '<div class="credit">Tutorial desenvolvido por <b>Antonio Araujo</b><br>YouTube: <b>@antonioraf33</b><br>Peugeot 3008/5008 BR Oficial</div>' +
+      '<button class="btn" type="button" id="clear">Limpar marcações e cronômetro</button>' +
+    '</section>'
+  );
+
+  var deck = $('#deck');
+  deck.innerHTML = html.join('');
+  var slides = $$('.slide', deck);
+  var N = slides.length;
+
+  /* progresso */
+  var seg = $('#seg');
+  seg.innerHTML = slides.map(function (_, i) { return '<button type="button" data-i="' + i + '" aria-label="Ir para o slide ' + (i + 1) + '"></button>'; }).join('');
+
+  /* marcações */
+  var checks = store.get('checks', {});
+  var cyc = store.get('cyc', []);
+  cyc[0] = true; cyc[1] = true; /* ciclos 1 e 2 já foram feitos */
+  var timer = store.get('timer', null);
+
+  function paintChecks() {
+    $$('input[data-id]').forEach(function (el) { el.checked = !!checks[el.dataset.id]; });
+    var done = materials.filter(function (_, i) { return checks['m' + i]; }).length;
+    $('#matCount').textContent = done + ' de ' + materials.length + ' separados';
+  }
+  function paintCycles() {
+    var n = 0;
+    $$('.cyc').forEach(function (b) {
+      var on = !!cyc[+b.dataset.cyc];
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) n++;
+    });
+    var el = $('#cycCount');
+    if (el) el.textContent = n + ' de 6 ciclos concluídos · ' + (n * 4) + ' h de 24 h';
+  }
+
+  function fmt(ms) {
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+    return [h, m, x].map(function (v) { return String(v).padStart(2, '0'); }).join(':');
+  }
+  function paintTimers() {
+    var state = 'idle', left = 4 * 3600 * 1000;
+    if (timer) { left = timer.end - Date.now(); state = left <= 0 ? 'done' : 'run'; }
+    $$('.timer').forEach(function (el) {
+      el.classList.toggle('done', state === 'done');
+      $('.t-read', el).textContent = state === 'idle' ? '04:00:00' : fmt(left);
+      var start = $('[data-act="start"]', el), reset = $('[data-act="reset"]', el);
+      start.hidden = state === 'run';
+      start.textContent = state === 'done' ? 'Iniciar outra contagem' : 'Iniciar contagem';
+      reset.hidden = state === 'idle';
+      $('.t-note', el).textContent =
+        state === 'run' ? 'Contagem em andamento. O tempo usa o relógio do celular e fica salvo neste aparelho.' :
+        state === 'done' ? 'Passaram 4 horas. Verifique o nível do produto com o boroscópio.' :
+        'Toque em iniciar assim que terminar de aplicar o produto.';
+    });
+  }
+
+  deck.addEventListener('change', function (e) {
+    var el = e.target;
+    if (el && el.dataset && el.dataset.id) {
+      checks[el.dataset.id] = el.checked;
+      store.set('checks', checks);
+      paintChecks();
+    }
+  });
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('button') : null;
+    if (!t) return;
+    if (t.dataset.act === 'start') { timer = { end: Date.now() + 4 * 3600 * 1000 }; store.set('timer', timer); paintTimers(); }
+    else if (t.dataset.act === 'reset') { timer = null; store.set('timer', null); paintTimers(); }
+    else if (t.dataset.cyc !== undefined) { var k = +t.dataset.cyc; if (k < 2) return; cyc[k] = !cyc[k]; store.set('cyc', cyc); paintCycles(); }
+    else if (t.id === 'clear') {
+      checks = {}; cyc = [true, true]; timer = null;
+      store.set('checks', checks); store.set('cyc', cyc); store.set('timer', null);
+      paintChecks(); paintCycles(); paintTimers();
+    }
+    else if (t.id === 'begin') go(1);
+    else if (t.id === 'tovideo') go(2);
+  });
+
+  /* navegação */
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cur = Math.min(N - 1, Math.max(0, parseInt(store.get('cur', 0), 10) || 0));
+  var prev = $('#prev'), next = $('#next'), counter = $('#counter');
+  var segBtns = $$('button', seg);
+
+  function go(i, smooth) {
+    i = Math.max(0, Math.min(N - 1, i));
+    deck.scrollTo({ left: slides[i].offsetLeft, behavior: (smooth === false || reduce) ? 'auto' : 'smooth' });
+  }
+  function show(i) {
+    cur = i;
+    counter.textContent = (i + 1) + ' / ' + N;
+    prev.disabled = i === 0;
+    next.textContent = i === N - 1 ? 'Voltar ao início' : 'Próximo →';
+    segBtns.forEach(function (b, k) {
+      b.classList.toggle('passed', k < i);
+      if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+    });
+    store.set('cur', i);
+  }
+  var ticking = false;
+  deck.addEventListener('scroll', function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var stride = slides[1].offsetLeft - slides[0].offsetLeft;
+      var i = Math.max(0, Math.min(N - 1, Math.round(deck.scrollLeft / stride)));
+      if (i !== cur) show(i);
+    });
+  }, { passive: true });
+
+  prev.addEventListener('click', function () { go(cur - 1); });
+  next.addEventListener('click', function () { go(cur === N - 1 ? 0 : cur + 1); });
+  seg.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (b) go(+b.dataset.i);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') go(cur + 1);
+    else if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+  window.addEventListener('resize', function () { go(cur, false); });
+
+  paintChecks(); paintCycles(); paintTimers();
+  show(cur);
+  go(cur, false);
+  setInterval(paintTimers, 1000);
+})();
+</script>
+
+</body>
+</html>
