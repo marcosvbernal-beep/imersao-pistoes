@@ -1,0 +1,15 @@
+{
+  "name": "Imersão de pistões",
+  "short_name": "Pistões",
+  "description": "Passo a passo da imersão de pistões do Peugeot 3008/5008 THP",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#C8102E",
+  "theme_color": "#C8102E",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
