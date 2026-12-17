@@ -516,7 +516,8 @@ b { font-weight: 600; }
       'Mantenha o motor ligado em ponto morto por <b>10 a 15 minutos</b>, com <b>1200 rpm</b> em média.',
       'Logo em seguida, com o motor ainda quente, faça a <b>troca completa do óleo e do filtro</b>.'
     ], obs:
-      '<div class="obs"><div class="eyebrow">Observação</div>' +
+      '<div class="warn on-flush" hidden><strong>Atenção</strong>Com o flush, a troca de óleo e do filtro deve ser feita <b>naquele momento</b>, logo depois dos 10 a 15 minutos, com o motor ainda quente. <b>Não deixe para o dia seguinte.</b></div>' +
+      '<div class="obs off-flush"><div class="eyebrow">Observação</div>' +
         '<p><b>Não deu para trocar no mesmo dia?</b> Pode trocar no dia seguinte. Dá para rodar com o óleo misturado ao Koube Direct Clean, porque a quantidade dele no cárter não é grande.</p>' +
         '<p>Mas a troca de óleo <b>não deve passar de um dia</b>.</p>' +
       '</div>' }
@@ -741,6 +742,8 @@ b { font-weight: 600; }
     $('#flushOpt').checked = flushOn;
     $$('.flush-only').forEach(function (el) { el.hidden = !flushOn; });
     $$('.reg-only').forEach(function (el) { el.hidden = flushOn; });
+    $$('.on-flush').forEach(function (el) { el.hidden = !flushOn; });
+    $$('.off-flush').forEach(function (el) { el.hidden = flushOn; });
     var ft = $('#tFlush');
     if (ft) ft.textContent = flushOn ? flushTitle : 'Troca de óleo';
     var box = $('#flushbox');
