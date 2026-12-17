@@ -10,6 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<script data-goatcounter="https://marcosvbernal.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
 <title>Imersão de pistão THP</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
@@ -450,7 +451,7 @@ b { font-weight: 600; }
 
   /* ---------- conteúdo ---------- */
   var FOTOS = {leve: 'foto-leve.jpg', mediana: 'foto-mediana.jpg', intensa: 'foto-intensa.jpg'};
-  var VERSION = 'Versão 1.1 · 17/12/2026';
+  var VERSION = 'Versão 1.2 · 17/12/2026';
   var FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSc-EiKy5WF6TbFtcPQK6Qq2-YXyRtkf5CcnWPazV8wSftc4ng/viewform';
   var FORM_SHARE = 'https://wa.me/?text=' + encodeURIComponent('Pessoal, quem já fez a imersão de pistões ou está fazendo, responde nossa enquete rápida (1 minuto, sem nome nem e-mail). Isso nos ajuda a saber se o processo melhora o consumo de óleo e como melhorar o tutorial: ' + FORM_URL);
 
@@ -1003,6 +1004,17 @@ b { font-weight: 600; }
   show(cur);
   go(cur, false);
   setInterval(paintTimers, 1000);
+
+  /* contagem de uso (só funciona na versão do GitHub, onde o GoatCounter está carregado) */
+  function gcEvent(path, title) {
+    try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path, title: title, event: true }); } catch (e) {}
+  }
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      try { if ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone) gcEvent('abriu-como-app', 'Abriu como app'); } catch (e) {}
+    }, 1500);
+  });
+  window.addEventListener('appinstalled', function () { gcEvent('instalou-app', 'Instalou o app'); });
 
   /* funcionamento offline quando aberto pelo endereço publicado */
   try {
