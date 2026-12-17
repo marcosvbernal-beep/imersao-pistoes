@@ -461,7 +461,7 @@ b { font-weight: 600; }
 
   /* ---------- conteúdo ---------- */
   var FOTOS = {leve: 'foto-leve.jpg', mediana: 'foto-mediana.jpg', intensa: 'foto-intensa.jpg'};
-  var VERSION = 'Versão 1.3 · 17/12/2026';
+  var VERSION = 'Versão 1.4 · 17/12/2026';
   var APP_URL = 'https://marcosvbernal-beep.github.io/imersao-pistoes/';
   var APP_SHARE = 'https://wa.me/?text=' + encodeURIComponent('Tutorial passo a passo da imersão de pistões do Peugeot 3008/5008 THP, para abrir no celular, com checklist e cronômetro: ' + APP_URL);
   var FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSc-EiKy5WF6TbFtcPQK6Qq2-YXyRtkf5CcnWPazV8wSftc4ng/viewform';
@@ -981,9 +981,13 @@ b { font-weight: 600; }
   var prev = $('#prev'), next = $('#next'), counter = $('#counter');
   var segBtns = $$('button', seg);
 
+  var navTarget = -1, navUntil = 0;
   function go(i, smooth) {
     i = Math.max(0, Math.min(N - 1, i));
-    if (blocked(i)) { i = 1; needLevel(); }
+    if (blocked(i)) {
+      if (cur === N - 1) i = 0; else { i = 1; needLevel(); }
+    }
+    navTarget = i; navUntil = Date.now() + ((smooth === false || reduce) ? 300 : 1600);
     deck.scrollTo({ left: slides[i].offsetLeft, behavior: (smooth === false || reduce) ? 'auto' : 'smooth' });
   }
   function show(i) {
@@ -1005,7 +1009,11 @@ b { font-weight: 600; }
       ticking = false;
       var stride = slides[1].offsetLeft - slides[0].offsetLeft;
       var i = Math.max(0, Math.min(N - 1, Math.round(deck.scrollLeft / stride)));
-      if (blocked(i)) { needLevel(); go(1); return; }
+      if (blocked(i)) {
+        if (Date.now() < navUntil && !blocked(navTarget)) return; /* só passando pelos slides no caminho */
+        if (cur === N - 1) { go(0); return; }
+        needLevel(); go(1); return;
+      }
       if (i !== cur) show(i);
     });
   }, { passive: true });
