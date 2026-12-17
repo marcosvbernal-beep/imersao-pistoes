@@ -10,6 +10,15 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="description" content="Passo a passo ilustrado da imersão de pistões do Peugeot 3008/5008 THP, com checklist e cronômetro de 4 horas.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Imersão de Pistões THP">
+<meta property="og:description" content="Passo a passo ilustrado para o celular, com checklist, fotos e cronômetro de 4 horas. Peugeot 3008/5008 THP.">
+<meta property="og:url" content="https://marcosvbernal-beep.github.io/imersao-pistoes/">
+<meta property="og:image" content="https://marcosvbernal-beep.github.io/imersao-pistoes/capa-compartilhar.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <script data-goatcounter="https://marcosvbernal.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
 <title>Imersão de pistão THP</title>
@@ -253,6 +262,7 @@ b { font-weight: 600; }
 .c-b { background: var(--med); color: #fff; }
 .c-g { background: var(--int); color: var(--on-int); }
 .lv-img { display: block; width: 100%; max-width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; background: var(--surface-2); }
+.linktxt { margin: 0; font-size: 15px; line-height: 1.3; color: var(--muted); overflow-wrap: anywhere; user-select: all; }
 .ver { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .lvl-note { font: 600 16px/1.35 var(--font-body); color: var(--muted); }
 .lvl-note.ok { color: var(--ok); }
@@ -451,7 +461,9 @@ b { font-weight: 600; }
 
   /* ---------- conteúdo ---------- */
   var FOTOS = {leve: 'foto-leve.jpg', mediana: 'foto-mediana.jpg', intensa: 'foto-intensa.jpg'};
-  var VERSION = 'Versão 1.2 · 17/12/2026';
+  var VERSION = 'Versão 1.3 · 17/12/2026';
+  var APP_URL = 'https://marcosvbernal-beep.github.io/imersao-pistoes/';
+  var APP_SHARE = 'https://wa.me/?text=' + encodeURIComponent('Tutorial passo a passo da imersão de pistões do Peugeot 3008/5008 THP, para abrir no celular, com checklist e cronômetro: ' + APP_URL);
   var FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSc-EiKy5WF6TbFtcPQK6Qq2-YXyRtkf5CcnWPazV8wSftc4ng/viewform';
   var FORM_SHARE = 'https://wa.me/?text=' + encodeURIComponent('Pessoal, quem já fez a imersão de pistões ou está fazendo, responde nossa enquete rápida (1 minuto, sem nome nem e-mail). Isso nos ajuda a saber se o processo melhora o consumo de óleo e como melhorar o tutorial: ' + FORM_URL);
 
@@ -718,6 +730,11 @@ b { font-weight: 600; }
       '<div class="eyebrow">Fim do passo a passo</div>' +
       '<div class="ask">Dúvidas? Pergunte ao grupo!</div>' +
       '<a class="btn primary link" href="https://chat.whatsapp.com/EUCDALHvUsSEZYqlstPImi" target="_blank" rel="noopener noreferrer">Entrar no grupo do WhatsApp</a>' +
+      '<div class="obs"><div class="eyebrow">Compartilhe este tutorial</div>' +
+        '<a class="btn primary link" href="' + APP_SHARE + '" target="_blank" rel="noopener noreferrer">Compartilhar no WhatsApp</a>' +
+        '<button class="btn" type="button" id="copyLink">Copiar o link</button>' +
+        '<p class="linktxt">' + APP_URL + '</p>' +
+      '</div>' +
       '<div class="obs"><div class="eyebrow">Enquete do grupo</div>' +
         '<p><b>Já fez a imersão?</b> Responda a enquete rápida, em 1 minuto e sem nome nem e-mail. Ela ajuda a saber se o processo melhora o consumo de óleo e como melhorar este tutorial.</p>' +
         '<a class="btn primary link" href="' + FORM_URL + '" target="_blank" rel="noopener noreferrer">Responder a enquete</a>' +
@@ -934,6 +951,11 @@ b { font-weight: 600; }
       checks = {}; cyc = [true, true]; timer = null; level = null;
       store.set('checks', checks); store.set('cyc', cyc); store.set('timer', null); store.set('level', null);
       paintFlush(); paintLevel(); paintTimers();
+    }
+    else if (t.id === 'copyLink') {
+      var done = function () { t.textContent = 'Link copiado'; setTimeout(function () { t.textContent = 'Copiar o link'; }, 2500); };
+      try { navigator.clipboard.writeText(APP_URL).then(done, function () { t.textContent = 'Toque e segure o link abaixo para copiar'; }); }
+      catch (err) { t.textContent = 'Toque e segure o link abaixo para copiar'; }
     }
     else if (t.id === 'needOk') {
       $('#need').hidden = true;
