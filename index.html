@@ -31,6 +31,9 @@
   --tri: #F5B514;
   --tri-mark: #2B1C00;
   --ok: #1B7A44;
+  --med: #2563D9;
+  --int: #A6E22E;
+  --on-int: #1A2600;
   --font-display: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
   --font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
@@ -168,7 +171,7 @@ b { font-weight: 600; }
 @keyframes pulse { 0%, 100% { filter: none; } 50% { filter: brightness(.82); } }
 @media (prefers-reduced-motion: reduce) { .alarm { animation: none; } }
 
-.formula { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font: 700 44px/1 var(--font-display); text-transform: uppercase; }
+.formula { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font: 700 32px/1.1 var(--font-display); text-transform: uppercase; }
 .formula em { font-style: normal; color: var(--accent); }
 .cycles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .cyc { min-height: 58px; font: 700 26px/1 var(--font-display); border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 8px; cursor: pointer; }
@@ -227,6 +230,55 @@ b { font-weight: 600; }
 .bar { display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; }
 .bar .btn { min-height: 54px; font-size: 18px; }
 
+
+/* destaques novos */
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tile { border: 1px solid var(--line); border-radius: 10px; padding: 14px; background: var(--surface-2); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tile b { font: 700 48px/1 var(--font-display); color: var(--accent); font-variant-numeric: tabular-nums; }
+.tile span { font-size: 15px; line-height: 1.3; color: var(--muted); }
+.lvl-box { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 8px; }
+.sec { margin: 0; font: 700 30px/1 var(--font-display); text-transform: uppercase; letter-spacing: .015em; }
+.lead2 { margin: 0; font-size: 17px; line-height: 1.45; }
+.lvl { display: flex; gap: 14px; align-items: flex-start; padding: 14px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; }
+.lvl input { flex: 0 0 auto; width: 24px; height: 24px; margin: 2px 0 0; accent-color: var(--accent-solid); cursor: pointer; }
+.lvl.sel { border-color: var(--accent); background: var(--surface-2); }
+.lv-t { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.lv-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lv-h b { font: 700 26px/1 var(--font-display); text-transform: uppercase; letter-spacing: .02em; }
+.lv-d { font-size: 16px; line-height: 1.35; color: var(--muted); }
+.lv-n { font: 600 17px/1.3 var(--font-body); }
+.chip { font: 700 12px/1 var(--font-body); letter-spacing: .06em; text-transform: uppercase; padding: 5px 8px; border-radius: 6px; }
+.c-r { background: var(--accent-solid); color: #fff; }
+.c-b { background: var(--med); color: #fff; }
+.c-g { background: var(--int); color: var(--on-int); }
+.lvl-note { font: 600 16px/1.35 var(--font-body); color: var(--muted); }
+.lvl-note.ok { color: var(--ok); }
+.lvl-chip { font: 700 20px/1.25 var(--font-display); letter-spacing: .02em; text-transform: uppercase; }
+.obs { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 17px; line-height: 1.45; }
+.obs p { margin: 0; }
+.obs ul, .sub { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+.sub { margin-top: 8px; font-size: 17px; }
+.obs .calm { font: 700 26px/1.1 var(--font-display); text-transform: uppercase; letter-spacing: .015em; }
+.cta { font: 700 24px/1.15 var(--font-display); text-transform: uppercase; color: var(--accent); }
+.warn.inline { margin: 0 0 14px; }
+.warn.red { background: var(--accent-solid); border-color: var(--accent-solid); color: #fff; font-size: 20px; font-weight: 500; }
+.cyc.cyc-med:not([aria-pressed="true"]) { border-bottom: 5px solid var(--med); }
+.cyc.cyc-int:not([aria-pressed="true"]) { border-bottom: 5px solid var(--int); }
+.cyc.cyc-med[aria-pressed="true"] { background: var(--med); border-color: var(--med); color: #fff; }
+.cyc.cyc-int[aria-pressed="true"] { background: var(--int); border-color: var(--int); color: var(--on-int); }
+.cyc.off { opacity: .35; }
+.legend { display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.3; color: var(--muted); }
+.legend .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
+.dot.r { background: var(--accent-solid); } .dot.b { background: var(--med); } .dot.g { background: var(--int); }
+
+.need { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .62);
+  padding: calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); overflow-y: auto; }
+.need-card { width: 100%; max-width: 380px; background: var(--surface); color: var(--fg); border-radius: 14px; padding: 22px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.need-card .tri { width: 92px; }
+.need-card h3 { margin: 0; font: 700 32px/1 var(--font-display); text-transform: uppercase; text-wrap: balance; }
+.need-card p { margin: 0; font-size: 17px; line-height: 1.45; }
+.need-card .btn { width: 100%; min-height: 56px; font-size: 19px; }
+
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } .cover #begin { animation: none; } }
 </style>
 
@@ -244,6 +296,14 @@ b { font-weight: 600; }
   <div class="alarm-t" id="alarmTitle">Checar o motor</div>
   <p class="alarm-p">Verifique o nível do produto nos cilindros com o boroscópio.</p>
   <button class="btn alarm-b" id="alarmOk" type="button">Entendi, vou checar</button>
+</div>
+<div class="need" id="need" role="alertdialog" aria-modal="true" aria-labelledby="needT" hidden>
+  <div class="need-card">
+    <h3 id="needT">Anote o nível de carbonização</h3>
+    <p>Antes de seguir, olhe a cabeça dos pistões com o boroscópio e escolha o nível nas dicas importantes.</p>
+    <p><b>Essa anotação é importante.</b> Ela define quantos ciclos você vai fazer (2, 4 ou 6) e o que aparece nos próximos passos. Sem ela, você pode parar cedo demais ou fazer ciclos a mais.</p>
+    <button class="btn primary" id="needOk" type="button">Anotar agora</button>
+  </div>
 </div>
 
 <script>
@@ -346,10 +406,10 @@ b { font-weight: 600; }
       '<circle class="fs" cx="38" cy="16" r="13"/><circle class="fa" cx="38" cy="16" r="4"/>') + T(160, 122, '≈ 6 km');
   }
   function loop() {
-    return G(92, 66,
+    return G(160, 66,
       '<path class="la" d="M-33.8 -12.3 A36 36 0 0 1 33.8 -12.3"/><path class="fa" d="M35.2 -8.5 L36.4 -19.6 L27 -16.2 Z"/>' +
       '<path class="la" d="M33.8 12.3 A36 36 0 0 1 -33.8 12.3"/><path class="fa" d="M-35.2 8.5 L-36.4 19.6 L-27 16.2 Z"/>') +
-      T(92, 76, '4 h', 'mid') + T(230, 66, '× 6', 'big') + T(230, 106, '= 24 h', 'big acc');
+      T(160, 76, '4 h', 'mid');
   }
 
   var scenes = {
@@ -361,7 +421,7 @@ b { font-weight: 600; }
       can(48, '5 s') + cylinder(140, 34, '100 ml') + arrow(178, 198, 62) + clock(245, '4 h')),
     3: svg('Celular com boroscópio, cilindro com nível baixo e seringa',
       phone(48, 'boroscópio') + arrow(84, 104, 62) + cylinder(140, 16, 'nível') + arrow(178, 198, 62) + syringe(245, '50 ml')),
-    4: svg('Seta circular de 4 horas repetida 6 vezes, igual a 24 horas', loop()),
+    4: svg('Seta circular de um ciclo de 4 horas que se repete', loop()),
     5: svg('Vela voltando ao cilindro e botão de partida',
       plug(52, 'velas') + arrow(80, 100, 62) + cylinder(145, 3, 'só úmido') + arrow(185, 205, 62) + power(255, 'partida')),
     6: svg('Escapamento soltando fumaça e marcador em marcha lenta',
@@ -391,47 +451,75 @@ b { font-weight: 600; }
   ];
   var flushMaterial = '<b>1 frasco</b> de BG EPR ou Liqui Moly Engine Flush Plus';
 
+  var flushTitle = 'Troca de óleo com flush do motor';
+
   var steps = [
     { t: 'Preparação', items: [
       'Aqueça o motor até a temperatura normal (<b>≈ 90 °C</b>).',
       'Desligue o motor e aguarde <b>20 minutos</b>.',
       'Remova as bobinas e velas.',
-      'Evite a entrada de sujeiras nos cilindros. Use panos no redor das entradas para não cair fuligem no cofre do motor.'
-    ] },
-    { t: 'Imersão: ciclo de 4 horas', items: [
+      'Evite a entrada de sujeira nos cilindros. Use panos ao redor das entradas para não cair fuligem no cofre do motor e <b>não derrube Koube Direct Clean nos plásticos</b>.'
+    ], warn: 'Cuidado ao manusear o Koube Direct Clean. Evite que ele respingue ou caia na pintura do carro e nos plásticos, pois pode manchar. Se cair sem querer, limpe na hora com água ou pano úmido.' },
+
+    { t: 'Ciclo 1: imersão de 4 horas', items: [
       'Com o motor aquecido, aplique <b>uma tampinha</b> de Koube Direct Clean em cada cilindro.',
       'Faça uma borrifada de aproximadamente <b>5 segundos</b> em cada cilindro com o ABRO Carb Choke Cleaner.',
       'Em seguida, coloque <b>100 ml</b> de Koube Direct Clean em cada cilindro e deixe agir por <b>4 horas</b>.'
+    ], obs:
+      '<div class="obs"><div class="eyebrow">Observação</div>' +
+        '<p><b>Por que 4 horas?</b> O tempo foi padronizado para o nosso clima, pela experiência de quem fez o processo. Em tempos maiores, o Koube Direct Clean secava com mais facilidade na câmara de combustão.</p>' +
+        '<p><b>Durante o ciclo,</b> confira com o boroscópio se ainda há líquido. Se um cilindro secar antes das 4 horas, adicione um pouco de Direct Clean nele até completar o ciclo.</p>' +
+      '</div>', timer: true },
+
+    { t: 'Ciclo 2: verificação e novas aplicações', items: [
+      'Passadas as 4 horas do ciclo 1, se ainda houver líquido na câmara de combustão, retire o excesso com a seringa e a mangueira. Deixe a câmara apenas <b>úmida</b>, com o mínimo de líquido possível.',
+      { h: 'Pisando no freio, aperte o botão de ligar o carro e acione o motor de partida <b>4 ou 5 vezes</b>.',
+        x: '<div class="warn red"><strong>Lembrete importante</strong>Faça isso <b>SEM AS VELAS</b> no motor. As velas e as bobinas só voltam na finalização.</div>' },
+      'Aplique <b>50 ml</b> de Koube Direct Clean em cada cilindro.',
+      'Aguarde mais <b>4 horas</b>. Durante a espera, olhe o nível de Direct Clean na câmara com o boroscópio. Se o cilindro secar, adicione um pouco mais até completar as 4 horas.'
     ], timer: true },
-    { t: 'Verificação e novas aplicações', items: [
-      'Após 4 horas, utilize o boroscópio para verificar o nível do produto.',
-      'Se o nível tiver baixado, acione o motor de partida <b>4 ou 5 vezes</b> (com as velas removidas) e reaplique mais <b>50 ml</b> por cilindro.',
-      'Aguarde mais <b>4 horas</b>.'
-    ], warn: 'Caso ainda tenha líquido dentro dos cilindros, retire o excesso com a seringa antes de inserir os 50 ml.', timer: true },
-    { t: 'Repita o processo', items: [
-      'Repita este processo a cada <b>4 horas</b> até completar <b>24 horas</b> de imersão.',
-      'Após 24 horas, siga para a finalização.'
-    ], cycles: true, timer: true },
+
+    { t: 'Repita o processo', cycles: true, timer: true },
+
     { t: 'Finalização', items: [
-      'Antes de instalar as velas, verifique com o boroscópio. Não deve existir quantidade significativa de líquido sobre os pistões (podem estar apenas úmidos).',
-      'Reinstale as velas, as bobinas e confira as conexões.',
-      'Partida no motor. Normal demorar a pegar.'
+      'Antes de instalar as velas, olhe com o boroscópio. Não deve haver quantidade significativa de líquido sobre os pistões (podem estar apenas úmidos).',
+      'Reinstale as velas e as bobinas e confira as conexões.',
+      'Dê a partida no motor.'
+    ], obs:
+      '<div class="obs"><div class="eyebrow">Observação</div><p><b>Demorar para pegar é normal.</b></p><ul>' +
+        '<li>Normalmente leva de <b>2 a 3 partidas</b>.</li>' +
+        '<li>Dependendo do nível de carbonização, pode levar bem mais. No nosso grupo já foram relatados casos extremos com <b>mais de 80 partidas</b>.</li>' +
+        '<li>Passou de <b>15 partidas</b> seguidas? Espere de <b>10 a 15 minutos</b> antes de tentar de novo, para não forçar o motor de arranque nem drenar a bateria.</li>' +
+        '<li>Se no segundo ciclo de tentativas ainda estiver difícil, use um <b>carregador ou uma bateria auxiliar</b> para não ficar sem carga.</li>' +
+      '</ul>' +
+      '<p>Tudo isso é considerado normal. São raros os casos em que foi preciso carregador, e isso depende de o processo ter sido seguido à risca e do nível de carbonização.</p>' +
+      '<div class="calm">O segredo até aqui é calma. O carro vai funcionar. Você não estragou nada.</div></div>' +
+      '<div class="cta">O carro pegou? Toque em Próximo.</div>' },
+
+    { t: 'Carro funcionou', items: [
+      { h: 'No começo, é esperado e considerado <b>normal</b>:',
+        x: '<ul class="sub"><li>funcionamento irregular (“quadrado”), com falhas</li><li>fumaça e cheiro forte, pela queima dos resíduos</li><li>luzes de alerta de injeção acesas</li><li>mensagem de reparar o motor no painel</li><li>eletroventilador disparando mesmo com o motor frio</li></ul>' },
+      'Mesmo com o funcionamento irregular, lento, falhando ou oscilando, deixe o motor ligado por <b>20 minutos</b> em marcha lenta. Aos poucos ele volta ao funcionamento normal.',
+      'Depois de cerca de 20 minutos, faça <b>acelerações progressivas</b>.',
+      'Acompanhe o funcionamento e confira se não há alerta de óleo do motor.'
     ] },
-    { t: 'Primeira partida', items: [
-      'O motor pode apresentar marcha lenta irregular, falhas, fumaça e cheiro forte devido à queima dos resíduos.',
-      'Deixe funcionando por <b>~20 minutos</b> em marcha lenta e depois faça acelerações progressivas.',
-      'Acompanhe o funcionamento e verifique se não há alertas.'
-    ] },
+
     { t: 'Rodagem', items: [
       'Faça uma boa rodagem, por volta de <b>6 km</b>, utilizando diferentes faixas de rotação e carga no motor.',
       'Fique atento às indicações no painel, principalmente à luz de óleo.'
     ] },
-    { t: 'Troca de óleo', items: [
-      'Faça a troca de óleo completa e do filtro.'
+
+    { t: 'Troca de óleo', tFlush: flushTitle, items: [
+      'Troque o óleo e o filtro de óleo novo, aquele que você separou no início.'
     ], flush: [
       'Com o motor aquecido, despeje o frasco inteiro do BG EPR ou Liqui Moly Engine Flush Plus no óleo usado.',
-      'Mantenha o motor ligado em ponto morto por <b>10 a 15 minutos</b>, mantendo <b>1200 rpm</b> em média.'
-    ] }
+      'Mantenha o motor ligado em ponto morto por <b>10 a 15 minutos</b>, com <b>1200 rpm</b> em média.',
+      'Logo em seguida, com o motor ainda quente, faça a <b>troca completa do óleo e do filtro</b>.'
+    ], obs:
+      '<div class="obs"><div class="eyebrow">Observação</div>' +
+        '<p><b>Não deu para trocar no mesmo dia?</b> Pode trocar no dia seguinte. Dá para rodar com o óleo misturado ao Koube Direct Clean, porque a quantidade dele no cárter não é grande.</p>' +
+        '<p>Mas a troca de óleo <b>não deve passar de um dia</b>.</p>' +
+      '</div>' }
   ];
 
   var videos = [
@@ -439,8 +527,11 @@ b { font-weight: 600; }
     { url: 'https://www.youtube.com/watch?v=lPDgyBEHC8c', title: 'Vídeo 2', short: 'youtube.com/watch?v=lPDgyBEHC8c' }
   ];
 
-  function item(id, html) {
-    return '<li><label class="item"><input type="checkbox" data-id="' + id + '"><span>' + html + '</span></label></li>';
+  function item(id, html, extra) {
+    return '<li><label class="item"><input type="checkbox" data-id="' + id + '"><span>' + html + '</span></label>' + (extra || '') + '</li>';
+  }
+  function items(prefix, arr) {
+    return arr.map(function (it, j) { return item(prefix + j, it.h || it, it.x || ''); }).join('');
   }
 
   var timerHTML =
@@ -476,6 +567,11 @@ b { font-weight: 600; }
   );
 
   /* 1 dicas importantes */
+  function lvlCard(key, name, desc, chipCls, chipTxt, line) {
+    return '<label class="lvl"><input type="radio" name="lvl" value="' + key + '"><span class="lv-t">' +
+      '<span class="lv-h"><b>' + name + '</b><span class="chip ' + chipCls + '">' + chipTxt + '</span></span>' +
+      '<span class="lv-d">' + desc + '</span><span class="lv-n">' + line + '</span></span></label>';
+  }
   html.push(
     '<section class="slide" tabindex="0" aria-label="Dicas importantes">' +
       '<div class="tips-top">' +
@@ -484,6 +580,25 @@ b { font-weight: 600; }
         '<h2>Dicas importantes</h2>' +
       '</div>' +
       '<div class="warn hero"><strong>Risco de calço hidráulico</strong>Nunca dê partida com líquido nos cilindros.</div>' +
+      '<div class="tiles">' +
+        '<div class="tile"><b>4 h</b><span>de espera em cada ciclo</span></div>' +
+        '<div class="tile"><b>2 · 4 · 6</b><span>ciclos, conforme a carbonização</span></div>' +
+      '</div>' +
+      '<div class="lvl-box" id="lvlBox">' +
+        '<div class="eyebrow">Obrigatório para continuar</div>' +
+        '<h3 class="sec">Anote o nível de carbonização</h3>' +
+        '<p class="lead2">O número de ciclos depende do nível de carbonização na câmara de combustão. Para olhar, retire as bobinas e as velas e use a câmera boroscópica na <b>cabeça dos pistões</b>. Escolha abaixo o que você viu. Sem essa anotação, os próximos passos ficam bloqueados.</p>' +
+        lvlCard('leve', 'Leve', 'Só sujeira superficial na cabeça dos pistões.', 'c-r', '2 ciclos', '2 ciclos de 4 h = 8 h') +
+        lvlCard('mediana', 'Mediana', 'Cabeça do pistão toda coberta por carbono. Com 4 ciclos já ajuda bastante.', 'c-b', '4 ciclos', '4 ciclos de 4 h = 16 h') +
+        lvlCard('intensa', 'Intensa', 'Crosta grossa de carbono na cabeça do pistão, ou umidade de óleo. Podem ser necessários até 6 ciclos para notar melhora considerável.', 'c-g', 'até 6 ciclos', 'até 6 ciclos de 4 h = 24 h') +
+        '<div class="lvl-note" id="lvlNote"></div>' +
+      '</div>' +
+      '<div class="obs"><div class="eyebrow">Para que serve a imersão</div><ul>' +
+        '<li>Pode ser feita em <b>toda troca de óleo</b>.</li>' +
+        '<li>Mantém os anéis limpos e livres na câmara de combustão.</li>' +
+        '<li>O objetivo é <b>destravar os anéis</b>, para que raspem o óleo e vedem a câmara, evitando a queima excessiva de óleo.</li>' +
+        '<li>O nível de carbonização é visto pela cabeça do pistão, o único ponto que dá para enxergar sem desmontar o motor.</li>' +
+      '</ul></div>' +
       '<ul class="list">' +
         '<li class="plain">Use produtos de qualidade.</li>' +
         '<li class="plain">Respeite os tempos de aplicação.</li>' +
@@ -509,27 +624,43 @@ b { font-weight: 600; }
   );
 
   /* 3 a 10 passos */
+  function levelBlock() {
+    return '<div class="lvl-chip" id="lvlChip"></div>' +
+      '<ul class="list" data-for="leve" hidden>' + item('c_leve', 'Para carbonização <b>leve</b>, os dois primeiros ciclos já foram suficientes. Você pode passar para o próximo passo.') + '</ul>' +
+      '<ul class="list" data-for="mediana" hidden>' + item('c_med', 'Repita o processo do <b>ciclo 2</b> a cada <b>4 horas</b> até completar <b>4 ciclos</b> (carbonização mediana).') + '</ul>' +
+      '<ul class="list" data-for="intensa" hidden>' + item('c_int', 'Repita o processo do <b>ciclo 2</b> a cada <b>4 horas</b> até completar <b>6 ciclos</b> (carbonização intensa).') + '</ul>' +
+      '<div class="formula" id="formula"></div>' +
+      '<div class="cycles" role="group" aria-label="Ciclos concluídos">' +
+      [1, 2, 3, 4, 5, 6].map(function (c) {
+        var k = c <= 2 ? '' : (c <= 4 ? ' cyc-med' : ' cyc-int');
+        return '<button class="cyc' + k + '" type="button" aria-pressed="false" data-cyc="' + (c - 1) + '" aria-label="Ciclo ' + c + ' concluído">' + c + '</button>';
+      }).join('') +
+      '</div><div class="count" id="cycCount"></div>' +
+      '<div class="legend">' +
+        '<span><i class="dot r"></i>Ciclos 1 e 2: já feitos, valem para todos os casos</span>' +
+        '<span><i class="dot b"></i>Ciclos 3 e 4: só para carbonização <b>mediana</b></span>' +
+        '<span><i class="dot g"></i>Ciclos 5 e 6: só para carbonização <b>intensa</b></span>' +
+      '</div>';
+  }
+
   steps.forEach(function (s, i) {
     var n = i + 1;
     var body = scenes[n];
     if (s.flush) {
-      body += '<div class="flush-only" hidden><div class="eyebrow">Flush do motor (opcional)</div><ul class="list">' +
-        s.flush.map(function (it, j) { return item('f' + n + '_' + j, it); }).join('') + '</ul></div>';
+      body += '<div class="flush-only" hidden><div class="eyebrow">Com flush do motor</div><ul class="list">' + items('f' + n + '_', s.flush) + '</ul></div>' +
+        '<div class="reg-only"><ul class="list">' + items('s' + n + '_', s.items) + '</ul></div>';
+    } else if (s.cycles) {
+      body += levelBlock();
+    } else {
+      body += '<ul class="list">' + items('s' + n + '_', s.items) + '</ul>';
     }
-    body += '<ul class="list">' + s.items.map(function (it, j) { return item('s' + n + '_' + j, it); }).join('') + '</ul>';
     if (s.warn) body += '<div class="warn"><strong>Atenção</strong>' + s.warn + '</div>';
-    if (s.cycles) {
-      body += '<div class="formula">4 h <em>×</em> 6 vezes <em>=</em> 24 horas</div>' +
-        '<div class="cycles" role="group" aria-label="Ciclos concluídos">' +
-        [1, 2, 3, 4, 5, 6].map(function (c) { return '<button class="cyc" type="button"' + (c <= 2 ? ' disabled' : '') + ' aria-pressed="false" data-cyc="' + (c - 1) + '" aria-label="Ciclo ' + c + ' concluído">' + c + '</button>'; }).join('') +
-        '</div><div class="count" id="cycCount"></div>' +
-        '<div class="count">Os ciclos 1 e 2 já foram feitos (em vermelho). Marque os próximos conforme concluir.</div>';
-    }
+    if (s.obs) body += s.obs;
     if (s.timer) body += timerHTML;
     html.push(
       '<section class="slide" tabindex="0" aria-label="Passo ' + n + ': ' + s.t + '">' +
         '<div class="eyebrow">Passo ' + n + ' de ' + steps.length + '</div>' +
-        '<div class="head"><span class="num" aria-hidden="true">' + n + '</span><h2>' + s.t + '</h2></div>' +
+        '<div class="head"><span class="num" aria-hidden="true">' + n + '</span><h2' + (s.tFlush ? ' id="tFlush"' : '') + '>' + s.t + '</h2></div>' +
         body +
       '</section>'
     );
@@ -578,10 +709,40 @@ b { font-weight: 600; }
   cyc[0] = true; cyc[1] = true; /* ciclos 1 e 2 já foram feitos */
   var timer = store.get('timer', null);
   var flushOn = store.get('flush', false) === true;
+  var LEVELS = {
+    leve: { name: 'Leve', cycles: 2, hours: 8 },
+    mediana: { name: 'Mediana', cycles: 4, hours: 16 },
+    intensa: { name: 'Intensa', cycles: 6, hours: 24 }
+  };
+  var level = store.get('level', null);
+  if (!LEVELS[level]) level = null;
+  $('.need-card').insertAdjacentHTML('afterbegin', triangle);
+
+  function paintLevel() {
+    var L = level ? LEVELS[level] : null;
+    $$('input[name="lvl"]').forEach(function (r) {
+      r.checked = r.value === level;
+      r.closest('.lvl').classList.toggle('sel', r.value === level);
+    });
+    var note = $('#lvlNote');
+    note.textContent = L
+      ? 'Anotado: carbonização ' + L.name.toLowerCase() + ', ' + L.cycles + ' ciclos. Os próximos passos estão liberados.'
+      : 'Escolha um nível para liberar os próximos passos.';
+    note.classList.toggle('ok', !!L);
+    var chip = $('#lvlChip');
+    if (chip) chip.textContent = L ? 'Seu nível: ' + L.name + ' · ' + L.cycles + ' ciclos de 4 h = ' + L.hours + ' h' : '';
+    $$('[data-for]').forEach(function (el) { el.hidden = el.dataset['for'] !== level; });
+    var f = $('#formula');
+    if (f) f.innerHTML = L ? '4 h <em>×</em> ' + L.cycles + ' ciclos <em>=</em> ' + L.hours + ' horas' : '';
+    paintCycles();
+  }
 
   function paintFlush() {
     $('#flushOpt').checked = flushOn;
     $$('.flush-only').forEach(function (el) { el.hidden = !flushOn; });
+    $$('.reg-only').forEach(function (el) { el.hidden = flushOn; });
+    var ft = $('#tFlush');
+    if (ft) ft.textContent = flushOn ? flushTitle : 'Troca de óleo';
     var box = $('#flushbox');
     box.classList.toggle('on', flushOn);
     $$('input[data-id="f0"]').forEach(function (el) { el.disabled = !flushOn; });
@@ -599,14 +760,16 @@ b { font-weight: 600; }
     $('#matCount').textContent = done + ' de ' + total + ' separados';
   }
   function paintCycles() {
-    var n = 0;
+    var L = level ? LEVELS[level] : null, max = L ? L.cycles : 6, n = 0;
     $$('.cyc').forEach(function (b) {
-      var on = !!cyc[+b.dataset.cyc];
+      var k = +b.dataset.cyc, on = !!cyc[k] && k < max;
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.disabled = k < 2 || k >= max;
+      b.classList.toggle('off', k >= max);
       if (on) n++;
     });
     var el = $('#cycCount');
-    if (el) el.textContent = n + ' de 6 ciclos concluídos · ' + (n * 4) + ' h de 24 h';
+    if (el) el.textContent = n + ' de ' + max + ' ciclos concluídos · ' + (n * 4) + ' h de ' + (max * 4) + ' h';
   }
 
   /* alerta do fim da contagem: vibra, apita e mostra aviso grande */
@@ -667,6 +830,11 @@ b { font-weight: 600; }
   }
   document.addEventListener('change', function (e) {
     var el = e.target;
+    if (el && el.name === 'lvl') {
+      level = el.value;
+      store.set('level', level);
+      paintLevel();
+    }
     if (el && el.id === 'flushOpt') {
       flushOn = el.checked;
       store.set('flush', flushOn);
@@ -723,9 +891,14 @@ b { font-weight: 600; }
     else if (t.dataset.act === 'test') { unlockAudio(); startAlarm(false); }
     else if (t.dataset.cyc !== undefined) { var k = +t.dataset.cyc; if (k < 2) return; cyc[k] = !cyc[k]; store.set('cyc', cyc); paintCycles(); }
     else if (t.id === 'clear') {
-      checks = {}; cyc = [true, true]; timer = null;
-      store.set('checks', checks); store.set('cyc', cyc); store.set('timer', null);
-      paintFlush(); paintCycles(); paintTimers();
+      checks = {}; cyc = [true, true]; timer = null; level = null;
+      store.set('checks', checks); store.set('cyc', cyc); store.set('timer', null); store.set('level', null);
+      paintFlush(); paintLevel(); paintTimers();
+    }
+    else if (t.id === 'needOk') {
+      $('#need').hidden = true;
+      go(1);
+      setTimeout(function () { var b = $('#lvlBox'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 400);
     }
     else if (t.id === 'alarmOk') stopAlarm();
     else if (t.id === 'begin') go(1);
@@ -734,12 +907,21 @@ b { font-weight: 600; }
 
   /* navegação */
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function blocked(i) { return !level && i >= 2 && i < N - 1; }
+  function needLevel() {
+    var m = $('#need');
+    if (!m.hidden) return;
+    m.hidden = false;
+    var ok = $('#needOk'); if (ok) ok.focus();
+  }
   var cur = Math.min(N - 1, Math.max(0, parseInt(store.get('cur', 0), 10) || 0));
+  if (blocked(cur)) cur = 1;
   var prev = $('#prev'), next = $('#next'), counter = $('#counter');
   var segBtns = $$('button', seg);
 
   function go(i, smooth) {
     i = Math.max(0, Math.min(N - 1, i));
+    if (blocked(i)) { i = 1; needLevel(); }
     deck.scrollTo({ left: slides[i].offsetLeft, behavior: (smooth === false || reduce) ? 'auto' : 'smooth' });
   }
   function show(i) {
@@ -761,6 +943,7 @@ b { font-weight: 600; }
       ticking = false;
       var stride = slides[1].offsetLeft - slides[0].offsetLeft;
       var i = Math.max(0, Math.min(N - 1, Math.round(deck.scrollLeft / stride)));
+      if (blocked(i)) { needLevel(); go(1); return; }
       if (i !== cur) show(i);
     });
   }, { passive: true });
@@ -777,7 +960,7 @@ b { font-weight: 600; }
   });
   window.addEventListener('resize', function () { go(cur, false); });
 
-  paintFlush(); paintCycles(); paintTimers();
+  paintFlush(); paintLevel(); paintTimers();
   show(cur);
   go(cur, false);
   setInterval(paintTimers, 1000);
