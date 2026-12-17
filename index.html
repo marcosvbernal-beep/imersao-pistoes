@@ -397,6 +397,12 @@ b { font-weight: 600; }
       '<rect class="fs" x="-15" y="-32" width="30" height="64" rx="6"/>' +
       '<rect class="fa" x="-15" y="-8" width="30" height="20"/>') + T(cx, 122, label);
   }
+  function oilfilter(cx, label) {
+    return G(cx, 64, '<rect class="fs" x="-24" y="-34" width="48" height="62" rx="7"/>' +
+      '<rect class="fa" x="-24" y="-8" width="48" height="16"/>' +
+      '<line class="l" x1="-24" y1="-20" x2="24" y2="-20"/><line class="l" x1="-24" y1="16" x2="24" y2="16"/>' +
+      '<rect class="fs" x="-14" y="28" width="28" height="8" rx="2"/>') + T(cx, 122, label);
+  }
   function car() {
     return G(160, 66, '<line class="la" x1="-112" y1="-6" x2="-86" y2="-6"/><line class="la" x1="-124" y1="6" x2="-92" y2="6"/><line class="la" x1="-108" y1="18" x2="-84" y2="18"/>' +
       '<line class="l" x1="-150" y1="31" x2="150" y2="31"/>' +
@@ -427,6 +433,8 @@ b { font-weight: 600; }
     6: svg('Escapamento soltando fumaça e marcador em marcha lenta',
       exhaust(70, 'fumaça normal') + gauge(238, 0.12, 'marcha lenta')),
     7: svg('Carro em movimento, rodagem de cerca de 6 quilômetros', car()),
+    '8b': svg('Óleo usado saindo, filtro novo e óleo novo',
+      drop(55, 'óleo usado') + arrow(92, 112, 62) + oilfilter(160, 'filtro novo') + arrow(198, 218, 62) + bottle(265, 'óleo novo')),
     8: svg('Frasco de aditivo, óleo usado e giro do motor em 1200 rpm',
       bottle(50, 'frasco') + arrow(82, 102, 62) + drop(145, 'óleo usado') + arrow(180, 200, 62) + gauge(255, 0.3, '1200 rpm'))
   };
@@ -646,7 +654,9 @@ b { font-weight: 600; }
 
   steps.forEach(function (s, i) {
     var n = i + 1;
-    var body = scenes[n];
+    var body = s.flush
+      ? '<div class="on-flush" hidden>' + scenes[n] + '</div><div class="off-flush">' + scenes[n + 'b'] + '</div>'
+      : scenes[n];
     if (s.flush) {
       body += '<div class="flush-only" hidden><div class="eyebrow">Com flush do motor</div><ul class="list">' + items('f' + n + '_', s.flush) + '</ul></div>' +
         '<div class="reg-only"><ul class="list">' + items('s' + n + '_', s.items) + '</ul></div>';
